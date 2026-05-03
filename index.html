@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CRIMS — Crime Record & Investigation Management System</title>
+
+<!-- Google Fonts: Rajdhani (display/headers) + IBM Plex Mono (data/badges) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   CSS VARIABLES — Police Dark Mode Design System
+   ============================================================ */
+:root {
+    --bg-void:       #07090f;
+    --bg-base:       #0d1117;
+    --bg-card:       #111827;
+    --bg-elevated:   #1a2235;
+    --bg-hover:      #1f2d47;
+
+    --border-dim:    #1e2d42;
+    --border-mid:    #263549;
+    --border-bright: #2e4566;
+
+    --text-primary:  #e2e8f4;
+    --text-secondary:#8fa3c0;
+    --text-muted:    #4a5e78;
+
+    --accent-blue:   #3b82f6;
+    --accent-blue-glow: rgba(59,130,246,0.25);
+    --accent-cyan:   #06b6d4;
+    --accent-amber:  #f59e0b;
+    --accent-red:    #ef4444;
+    --accent-green:  #22c55e;
+    --accent-violet: #8b5cf6;
+
+    --status-open:    #f59e0b;
+    --status-ongoing: #3b82f6;
+    --status-closed:  #4a5e78;
+
+    --font-display: 'Rajdhani', sans-serif;
+    --font-mono:    'IBM Plex Mono', monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.4);
+    --shadow-glow: 0 0 20px rgba(59,130,246,0.15);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Subtle scanline texture overlay */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* ============================================================
+   TOP HEADER / NAV BAR
+   ============================================================ */
+header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 0 2rem;
+}
+
+.header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+}
+
+.brand {
+    display: flex; align-items: center; gap: 14px;
+}
+
+.badge-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #1e3a5f, #0d2040);
+    border: 1.5px solid var(--accent-blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 0 12px rgba(59,130,246,0.3);
+    animation: pulse-badge 3s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% { box-shadow: 0 0 12px rgba(59,130,246,0.3); }
+    50%       { box-shadow: 0 0 24px rgba(59,130,246,0.6), 0 0 4px rgba(59,130,246,0.8); }
+}
+
+.brand-text {
+    display: flex; flex-direction: column; gap: 1px;
+}
+.brand-title {
+    font-size: 1.35rem; font-weight: 700; letter-spacing: 0.15em;
+    color: var(--text-primary); line-height: 1;
+    text-transform: uppercase;
+}
+.brand-sub {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    color: var(--accent-blue); text-transform: uppercase;
+    font-family: var(--font-mono);
+}
+
+.header-right {
+    display: flex; align-items: center; gap: 16px;
+}
+
+.live-indicator {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--accent-green); letter-spacing: 0.1em;
+}
+.live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-green);
+    animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.timestamp {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    color: var(--text-muted); letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+main {
+    max-width: 1400px; margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Section titles */
+.section-label {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--accent-cyan); letter-spacing: 0.25em;
+    text-transform: uppercase; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+}
+.section-label::before {
+    content: '//'; color: var(--text-muted); font-size: 0.65rem;
+}
+
+/* ============================================================
+   DASHBOARD STAT CARDS
+   ============================================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 2.5rem;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.6rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+}
+.stat-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+}
+.stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.open::before    { background: var(--status-open); }
+.stat-card.ongoing::before { background: var(--status-ongoing); }
+.stat-card.closed::before  { background: var(--status-closed); }
+.stat-card.total::before   { background: var(--accent-violet); }
+
+.stat-icon {
+    font-size: 1.6rem; margin-bottom: 0.75rem;
+    display: block;
+}
+.stat-label {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.2em; color: var(--text-muted);
+    text-transform: uppercase; margin-bottom: 0.4rem;
+}
+.stat-value {
+    font-size: 2.5rem; font-weight: 700; line-height: 1;
+    color: var(--text-primary);
+    transition: color 0.4s;
+}
+.stat-card.open    .stat-value { color: var(--status-open); }
+.stat-card.ongoing .stat-value { color: var(--status-ongoing); }
+.stat-card.closed  .stat-value { color: var(--text-secondary); }
+.stat-card.total   .stat-value { color: var(--accent-violet); }
+
+/* ============================================================
+   TWO-COLUMN GRID: FORM + ADVANCED QUERY
+   ============================================================ */
+.panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+@media (max-width: 900px) { .panel-grid { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   PANEL / CARD BASE
+   ============================================================ */
+.panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem;
+    box-shadow: var(--shadow-card);
+}
+.panel-title {
+    font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-primary); margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 8px;
+}
+.panel-title .icon { font-size: 1rem; }
+
+/* ============================================================
+   FORM STYLES
+   ============================================================ */
+.form-group { margin-bottom: 1rem; }
+
+.form-label {
+    display: block;
+    font-family: var(--font-mono); font-size: 0.68rem;
+    letter-spacing: 0.15em; color: var(--text-secondary);
+    text-transform: uppercase; margin-bottom: 0.45rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    padding: 0.6rem 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px var(--accent-blue-glow);
+}
+.form-select option { background: var(--bg-card); }
+.form-textarea { resize: vertical; min-height: 80px; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-display); font-size: 0.88rem;
+    font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.55rem 1.2rem;
+    border: none; border-radius: var(--radius-sm);
+    cursor: pointer; transition: all 0.18s;
+    white-space: nowrap;
+}
+.btn-primary {
+    background: var(--accent-blue);
+    color: #fff;
+}
+.btn-primary:hover { background: #2563eb; box-shadow: 0 0 16px rgba(59,130,246,0.4); }
+
+.btn-sm {
+    font-size: 0.72rem; padding: 0.3rem 0.75rem;
+}
+
+.btn-open    { background: rgba(245,158,11,0.15); color: var(--status-open);    border: 1px solid rgba(245,158,11,0.3); }
+.btn-ongoing { background: rgba(59,130,246,0.15); color: var(--status-ongoing); border: 1px solid rgba(59,130,246,0.3); }
+.btn-closed  { background: rgba(74,94,120,0.15);  color: var(--text-secondary); border: 1px solid rgba(74,94,120,0.3); }
+.btn-open:hover    { background: rgba(245,158,11,0.3); }
+.btn-ongoing:hover { background: rgba(59,130,246,0.3); }
+.btn-closed:hover  { background: rgba(74,94,120,0.3); }
+
+.btn-advanced {
+    background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(59,130,246,0.2));
+    color: var(--accent-violet);
+    border: 1px solid rgba(139,92,246,0.4);
+    width: 100%; justify-content: center;
+    font-size: 0.82rem; padding: 0.65rem 1rem;
+}
+.btn-advanced:hover {
+    background: linear-gradient(135deg, rgba(139,92,246,0.35), rgba(59,130,246,0.35));
+    box-shadow: 0 0 20px rgba(139,92,246,0.25);
+}
+
+/* ============================================================
+   STATUS BADGE
+   ============================================================ */
+.badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--font-mono); font-size: 0.65rem;
+    font-weight: 600; letter-spacing: 0.12em;
+    padding: 0.22rem 0.65rem; border-radius: 999px;
+    text-transform: uppercase;
+}
+.badge::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+}
+.badge-Open    { background: rgba(245,158,11,0.12); color: var(--status-open);    border: 1px solid rgba(245,158,11,0.3); }
+.badge-Open::before    { background: var(--status-open); }
+.badge-Ongoing { background: rgba(59,130,246,0.12); color: var(--status-ongoing); border: 1px solid rgba(59,130,246,0.3); }
+.badge-Ongoing::before { background: var(--status-ongoing); animation: blink 1.4s infinite; }
+.badge-Closed  { background: rgba(74,94,120,0.12);  color: var(--text-secondary); border: 1px solid rgba(74,94,120,0.3); }
+.badge-Closed::before  { background: var(--text-muted); }
+
+/* ============================================================
+   CASE LOG TABLE
+   ============================================================ */
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-dim);
+}
+
+table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.9rem;
+}
+thead tr {
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-mid);
+}
+thead th {
+    text-align: left;
+    font-family: var(--font-mono); font-size: 0.62rem;
+    letter-spacing: 0.2em; font-weight: 500;
+    color: var(--text-muted); text-transform: uppercase;
+    padding: 0.85rem 1rem;
+}
+tbody tr {
+    border-bottom: 1px solid var(--border-dim);
+    transition: background 0.15s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg-hover); }
+tbody td { padding: 0.85rem 1rem; vertical-align: middle; }
+
+.case-id {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    color: var(--accent-cyan);
+}
+.case-type {
+    font-weight: 600; font-size: 0.88rem;
+    color: var(--text-primary);
+}
+.case-desc {
+    font-size: 0.8rem; color: var(--text-secondary);
+    max-width: 260px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.case-date {
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: var(--text-muted); white-space: nowrap;
+}
+
+.action-group {
+    display: flex; gap: 5px; flex-wrap: wrap;
+}
+
+/* ============================================================
+   ADVANCED QUERY RESULT PANEL
+   ============================================================ */
+.query-result {
+    margin-top: 1rem;
+    background: var(--bg-void);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    min-height: 80px;
+    max-height: 280px;
+    overflow-y: auto;
+    line-height: 1.8;
+}
+.query-line { display: block; padding: 2px 0; }
+.query-key  { color: var(--accent-cyan); }
+.query-val  { color: var(--accent-amber); }
+.query-sep  { color: var(--text-muted); }
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+#toast-container {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    display: flex; flex-direction: column-reverse; gap: 8px;
+    z-index: 9998;
+}
+.toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1.1rem;
+    font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    display: flex; align-items: center; gap: 8px;
+    animation: slide-in 0.25s ease;
+}
+.toast.success { border-left: 3px solid var(--accent-green); }
+.toast.error   { border-left: 3px solid var(--accent-red);   }
+.toast.info    { border-left: 3px solid var(--accent-blue);  }
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ============================================================
+   OFFICERS SECTION
+   ============================================================ */
+.officers-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+}
+.officer-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-dim);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.2rem;
+    transition: border-color 0.2s;
+}
+.officer-card:hover { border-color: var(--border-bright); }
+.officer-name   { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+.officer-badge  { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-amber); letter-spacing: 0.1em; }
+.officer-rank   { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* ============================================================
+   LOADING SPINNER
+   ============================================================ */
+.spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid var(--border-mid);
+    border-top-color: var(--accent-blue);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filter-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 1rem; flex-wrap: wrap;
+}
+.filter-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-dim);
+    color: var(--text-secondary);
+    font-family: var(--font-mono); font-size: 0.68rem;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-sm); cursor: pointer;
+    transition: all 0.15s;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+/* Section spacing */
+.section { margin-bottom: 2.5rem; }
+
+/* Divider */
+hr.divider {
+    border: none; border-top: 1px solid var(--border-dim);
+    margin: 2rem 0;
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text-muted); font-family: var(--font-mono);
+    font-size: 0.8rem; letter-spacing: 0.1em;
+}
+.empty-state .icon { font-size: 2rem; display: block; margin-bottom: 0.75rem; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            <div class="badge-icon">🔰</div>
+            <div class="brand-text">
+                <span class="brand-title">CRIMS</span>
+                <span class="brand-sub">Crime Record &amp; Investigation Management System</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                SYSTEM ONLINE
+            </div>
+            <div class="timestamp" id="clock">--:--:--</div>
+        </div>
+    </div>
+</header>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main>
+
+    <!-- ── DASHBOARD STATS ── -->
+    <section class="section">
+        <div class="section-label">Status Dashboard</div>
+        <div class="stats-grid">
+            <div class="stat-card open">
+                <span class="stat-icon">🔓</span>
+                <div class="stat-label">Open Cases</div>
+                <div class="stat-value" id="stat-open">—</div>
+            </div>
+            <div class="stat-card ongoing">
+                <span class="stat-icon">🔍</span>
+                <div class="stat-label">Under Investigation</div>
+                <div class="stat-value" id="stat-ongoing">—</div>
+            </div>
+            <div class="stat-card closed">
+                <span class="stat-icon">🔒</span>
+                <div class="stat-label">Closed Cases</div>
+                <div class="stat-value" id="stat-closed">—</div>
+            </div>
+            <div class="stat-card total">
+                <span class="stat-icon">📋</span>
+                <div class="stat-label">Total Cases</div>
+                <div class="stat-value" id="stat-total">—</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FORM + ADVANCED QUERY GRID ── -->
+    <div class="panel-grid">
+
+        <!-- FILE NEW REPORT FORM -->
+        <div class="panel">
+            <div class="panel-title"><span class="icon">📝</span> File New Crime Report</div>
+
+            <div class="form-group">
+                <label class="form-label" for="crimeType">Crime Category</label>
+                <select class="form-select" id="crimeType">
+                    <option value="">— Select Category —</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Assault">Assault</option>
+                    <option value="Cybercrime">Cybercrime</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Vandalism">Vandalism</option>
+                    <option value="Homicide">Homicide</option>
+                    <option value="Trafficking">Trafficking</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Incident Description</label>
+                <textarea class="form-textarea" id="description"
+                    placeholder="Describe the incident, location, and any known details..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="fileReportBtn" onclick="fileReport()">
+                🚨 Submit Report
+            </button>
+        </div>
+
+        <!-- ADVANCED QUERY PANEL -->
+        <div class="panel">
+            <div class="panel-title"><span class="icon">⚡</span> Advanced SQL Analysis</div>
+            <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem; line-height:1.7;">
+                Execute a <strong style="color:var(--accent-violet)">correlated subquery</strong> to identify all cases belonging to the
+                most prevalent crime category in the database. Uses <code style="background:var(--bg-void); padding:1px 5px; border-radius:3px; font-size:0.75rem; color:var(--accent-cyan)">GROUP BY + COUNT(*) + LIMIT 1</code>.
+            </p>
+            <button class="btn btn-advanced" onclick="runAdvancedQuery()">
+                ⚡ EXECUTE SUBQUERY ANALYSIS
+            </button>
+            <div class="query-result" id="queryResult">
+                <span style="color:var(--text-muted)">// Results will appear here after execution...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CASE LOG TABLE ── -->
+    <section class="section">
+        <div class="section-label">Case Investigation Log</div>
+        <div class="filter-bar">
+            <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">FILTER:</span>
+            <button class="filter-btn active" onclick="filterCases('all', this)">All</button>
+            <button class="filter-btn" onclick="filterCases('Open', this)">Open</button>
+            <button class="filter-btn" onclick="filterCases('Ongoing', this)">Ongoing</button>
+            <button class="filter-btn" onclick="filterCases('Closed', this)">Closed</button>
+            <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="loadCases()">
+                ↻ Refresh
+            </button>
+        </div>
+        <div class="panel" style="padding:0; overflow:hidden;">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Crime Type</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Date Reported</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="caseTableBody">
+                        <tr><td colspan="6"><div class="empty-state"><span class="spinner"></span></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ── OFFICERS ROSTER ── -->
+    <section class="section">
+        <div class="section-label">Officer Roster</div>
+        <div class="panel">
+            <div class="panel-title"><span class="icon">👮</span> Assigned Personnel</div>
+            <div class="officers-grid" id="officersGrid">
+                <div class="empty-state"><span class="spinner"></span> Loading...</div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — API Calls & UI Logic
+     ============================================================ -->
+<script>
+/* ── CONFIG ─────────────────────────────────────────────────── */
+const API = 'http://localhost:3000/api';
+
+let allCases       = [];   // cache for client-side filtering
+let currentFilter  = 'all';
+
+/* ── CLOCK ───────────────────────────────────────────────────── */
+function updateClock() {
+    document.getElementById('clock').textContent =
+        new Date().toLocaleTimeString('en-US', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ── TOAST NOTIFICATIONS ─────────────────────────────────────── */
+function toast(msg, type = 'info') {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+}
+
+/* ── FORMAT DATE ─────────────────────────────────────────────── */
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+        + ' ' + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
+}
+
+/* ============================================================
+   LOAD STATS — GET /api/stats
+   Populates the four dashboard counter cards.
+   ============================================================ */
+async function loadStats() {
+    try {
+        const res  = await fetch(`${API}/stats`);
+        const data = await res.json();
+        document.getElementById('stat-open').textContent    = data.open_cases    ?? 0;
+        document.getElementById('stat-ongoing').textContent = data.ongoing_cases ?? 0;
+        document.getElementById('stat-closed').textContent  = data.closed_cases  ?? 0;
+        document.getElementById('stat-total').textContent   = data.total_cases   ?? 0;
+    } catch (e) {
+        console.error('Stats fetch failed:', e);
+    }
+}
+
+/* ============================================================
+   LOAD CASES — GET /api/cases
+   Populates the Case Log table with all records.
+   ============================================================ */
+async function loadCases() {
+    try {
+        const res  = await fetch(`${API}/cases`);
+        allCases   = await res.json();
+        renderCases(allCases);
+    } catch (e) {
+        document.getElementById('caseTableBody').innerHTML =
+            '<tr><td colspan="6"><div class="empty-state">⚠️ Could not connect to server.</div></td></tr>';
+    }
+}
+
+/* Renders the cases array into the table */
+function renderCases(cases) {
+    const tbody = document.getElementById('caseTableBody');
+    if (!cases.length) {
+        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><span class="icon">📂</span>No records found.</div></td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = cases.map(c => `
+        <tr id="row-${c.id}">
+            <td><span class="case-id">#${String(c.id).padStart(4,'0')}</span></td>
+            <td><span class="case-type">${c.crime_type}</span></td>
+            <td><span class="case-desc" title="${c.description}">${c.description}</span></td>
+            <td><span class="badge badge-${c.status}">${c.status}</span></td>
+            <td><span class="case-date">${formatDate(c.date_reported)}</span></td>
+            <td>
+                <div class="action-group">
+                    ${c.status !== 'Open'    ? `<button class="btn btn-sm btn-open"    onclick="updateStatus(${c.id},'Open')">Open</button>`      : ''}
+                    ${c.status !== 'Ongoing' ? `<button class="btn btn-sm btn-ongoing" onclick="updateStatus(${c.id},'Ongoing')">Ongoing</button>` : ''}
+                    ${c.status !== 'Closed'  ? `<button class="btn btn-sm btn-closed"  onclick="updateStatus(${c.id},'Closed')">Closed</button>`  : ''}
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/* Client-side filter by status */
+function filterCases(status, btnEl) {
+    currentFilter = status;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    const filtered = status === 'all' ? allCases : allCases.filter(c => c.status === status);
+    renderCases(filtered);
+}
+
+/* ============================================================
+   FILE REPORT — POST /api/cases
+   Reads the form, sends an INSERT query via the API.
+   ============================================================ */
+async function fileReport() {
+    const crime_type  = document.getElementById('crimeType').value.trim();
+    const description = document.getElementById('description').value.trim();
+
+    if (!crime_type || !description) {
+        toast('Please fill in all fields.', 'error'); return;
+    }
+
+    const btn = document.getElementById('fileReportBtn');
+    btn.disabled   = true;
+    btn.innerHTML  = '<span class="spinner"></span> Filing...';
+
+    try {
+        const res  = await fetch(`${API}/cases`, {
+            method  : 'POST',
+            headers : { 'Content-Type': 'application/json' },
+            body    : JSON.stringify({ crime_type, description }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        toast(`Case #${data.case_id} filed — Status: ${data.status}`, 'success');
+
+        // Clear form
+        document.getElementById('crimeType').value  = '';
+        document.getElementById('description').value = '';
+
+        // Refresh table and stats
+        await Promise.all([loadCases(), loadStats()]);
+    } catch (e) {
+        toast(e.message || 'Failed to file report.', 'error');
+    } finally {
+        btn.disabled  = false;
+        btn.innerHTML = '🚨 Submit Report';
+    }
+}
+
+/* ============================================================
+   UPDATE STATUS — PUT /api/cases/:id/status
+   Sends an UPDATE query to change a case's status.
+   ============================================================ */
+async function updateStatus(id, status) {
+    try {
+        const res  = await fetch(`${API}/cases/${id}/status`, {
+            method  : 'PUT',
+            headers : { 'Content-Type': 'application/json' },
+            body    : JSON.stringify({ status }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        toast(data.message, 'success');
+        await Promise.all([loadCases(), loadStats()]);
+    } catch (e) {
+        toast(e.message || 'Failed to update status.', 'error');
+    }
+}
+
+/* ============================================================
+   ADVANCED QUERY — GET /api/cases/most-common
+   Runs a subquery to find the most common crime category.
+   ============================================================ */
+async function runAdvancedQuery() {
+    const panel = document.getElementById('queryResult');
+    panel.innerHTML = '<span class="spinner"></span> <span style="color:var(--text-muted)">Executing subquery...</span>';
+
+    try {
+        const res  = await fetch(`${API}/cases/most-common`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        let html = `
+<span class="query-line">
+  <span class="query-key">SUBQUERY RESULT</span>
+  <span class="query-sep"> ────────────────────</span>
+</span>
+<span class="query-line">
+  <span class="query-key">Most Common Type  </span>
+  <span class="query-sep">: </span>
+  <span class="query-val">${data.most_common_type}</span>
+</span>
+<span class="query-line">
+  <span class="query-key">Cases Matched     </span>
+  <span class="query-sep">: </span>
+  <span class="query-val">${data.total_cases}</span>
+</span>
+<span class="query-line" style="margin-top:8px; color:var(--text-muted)">── Cases ──</span>
+        `;
+
+        data.cases.forEach(c => {
+            html += `
+<span class="query-line">
+  <span class="query-key">#${String(c.id).padStart(4,'0')}</span>
+  <span class="query-sep"> | </span>
+  <span style="color:var(--text-secondary)">${c.description.substring(0, 48)}…</span>
+  <span class="query-sep"> [</span><span class="query-val">${c.status}</span><span class="query-sep">]</span>
+</span>`;
+        });
+
+        panel.innerHTML = html;
+    } catch (e) {
+        panel.innerHTML = `<span style="color:var(--accent-red)">⚠ Error: ${e.message}</span>`;
+        toast(e.message || 'Query failed.', 'error');
+    }
+}
+
+/* ============================================================
+   LOAD OFFICERS — GET /api/officers
+   ============================================================ */
+async function loadOfficers() {
+    try {
+        const res      = await fetch(`${API}/officers`);
+        const officers = await res.json();
+        const grid     = document.getElementById('officersGrid');
+
+        if (!officers.length) {
+            grid.innerHTML = '<div class="empty-state">No officers on record.</div>';
+            return;
+        }
+
+        grid.innerHTML = officers.map(o => `
+            <div class="officer-card">
+                <div class="officer-name">${o.name}</div>
+                <div class="officer-badge">🏅 ${o.badge_number}</div>
+                <div class="officer-rank">${o.rank}</div>
+            </div>
+        `).join('');
+    } catch (e) {
+        document.getElementById('officersGrid').innerHTML =
+            '<div class="empty-state">⚠️ Could not load officers.</div>';
+    }
+}
+
+/* ── BOOT ────────────────────────────────────────────────────── */
+(async function init() {
+    await Promise.all([loadStats(), loadCases(), loadOfficers()]);
+})();
+</script>
+</body>
+</html>
